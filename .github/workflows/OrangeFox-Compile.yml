@@ -10,7 +10,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 1. 释放 GitHub 服务器的虚空空间（狂腾出 20-30GB 硬盘！）
       - name: Free Disk Space
         uses: jlumbroso/free-disk-space@main
         with:
@@ -20,14 +19,13 @@ jobs:
           haskell: true
           large-packages: true
           swap-storage: true
-
-      # 2. 开启 Zram（不占硬盘，用内存压缩技术骗过 OOM）
-      - name: Enable Zram (Memory Compression)
-        run: |
-          sudo modprobe zram
-          echo 8G | sudo tee /sys/block/zram0/disksize
-          sudo mkswap /dev/zram0
-          sudo swapon /dev/zram0
+          
+      # 2. 建立 Swap（硬盘虚拟内存）
+      - name: Set Swap Space
+        uses: pierotofy/set-swap-space@master
+        with:
+          # 24GB 足够用了，配上 DISABLE_LTO，绝对防 OOM，也不怕爆硬盘
+          swap-size-gb: 24
 
       # 3. 拉取 OF 源码（保持你的逻辑）
       - name: Set-up Manifest
