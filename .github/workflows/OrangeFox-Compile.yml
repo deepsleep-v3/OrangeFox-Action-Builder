@@ -27,6 +27,24 @@ jobs:
           # 24GB 足够用了，配上 DISABLE_LTO，绝对防 OOM，也不怕爆硬盘
           swap-size-gb: 24
 
+      - name: Build Environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aria2 git curl python3 python-is-python3
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@github.com"
+
+          # 安装 OrangeFox 官方编译依赖
+          git clone https://gitlab.com/OrangeFox/misc/scripts.git -b master
+          cd scripts
+          sudo bash setup/android_build_env.sh
+
+          # 双保险：手动确保 repo 可用
+          mkdir -p ~/bin
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod a+rx ~/bin/repo
+          sudo ln -sf ~/bin/repo /usr/local/bin/repo
+
       # 3. 拉取 OF 源码（保持你的逻辑）
       - name: Set-up Manifest
         run: |
